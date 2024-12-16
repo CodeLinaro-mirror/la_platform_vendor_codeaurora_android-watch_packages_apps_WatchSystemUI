@@ -1,0 +1,40 @@
+android_app {
+    name: "WatchSystemUI",
+    
+    platform_apis: true,
+    system_ext_specific: true,
+    privileged: true,
+    certificate: "platform",
+
+    manifest: "AndroidManifest.xml",
+    resource_dirs: ["res"],
+    srcs: [
+        "src/**/*.java",
+    ],
+
+    static_libs: [
+        "dagger2",
+        "androidx-constraintlayout_constraintlayout",
+    ],
+
+    optimize: {
+        enabled: true,
+        shrink: false,
+        optimize: true,
+        obfuscate: true,
+        proguard_compatibility: false,
+        ignore_warnings: false
+    },
+    overrides: ["SystemUI"],
+    required: [
+        "privapp_whitelist_com.qualcomm.qti.apps.watchsystemui",
+    ]
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_com.qualcomm.qti.apps.watchsystemui",
+    system_ext_specific: true,
+    sub_dir: "permissions",
+    src: "com.qualcomm.qti.apps.watchsystemui.xml",
+    filename_from_src: true,
+}
