@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:id="@+id/poweroffLinear"
+        android:orientation="vertical"
+        android:layout_width="80dp"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_marginStart="80dp"
+        android:layout_marginTop="80dp">
+        <ImageView
+            android:id="@+id/poweroffImg"
+            android:gravity="center"
+            android:src="@drawable/ic_lock_power_off"
+            android:layout_width="50dp"
+            android:layout_height="50dp"/>
+
+        <TextView
+            android:id="@+id/poweroffText"
+            android:textSize="15sp"
+            android:text="@string/poweroff"
+            android:textAppearance="?android:attr/textAppearanceLarge"
+            android:gravity="center"
+            android:letterSpacing="0.013"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/restartLinear"
+        android:layout_width="80dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_toRightOf="@+id/poweroffLinear"
+        android:layout_marginStart="80dp"
+        android:layout_marginTop="80dp">
+
+        <ImageView
+            android:id="@+id/restartImg"
+            android:gravity="center"
+            android:src="@drawable/ic_restart"
+            android:layout_width="50dp"
+            android:layout_height="50dp"/>
+
+        <TextView
+            android:id="@+id/restartText"
+            android:textSize="15sp"
+            android:text="@string/restart"
+            android:textAppearance="?android:attr/textAppearanceLarge"
+            android:gravity="center"
+            android:letterSpacing="0.013"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/twmLinear"
+        android:layout_width="80dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_below="@+id/poweroffLinear"
+        android:layout_marginStart="80dp"
+        android:layout_marginTop="80dp">
+
+        <ImageView
+            android:id="@+id/twmImg"
+            android:gravity="center"
+            android:src="@drawable/ic_restart"
+            android:layout_width="50dp"
+            android:layout_height="50dp"/>
+
+        <TextView
+            android:id="@+id/twmText"
+            android:textSize="15sp"
+            android:text="@string/twm"
+            android:textAppearance="?android:attr/textAppearanceLarge"
+            android:gravity="center"
+            android:letterSpacing="0.013"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/deepsleepLinear"
+        android:layout_width="80dp"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_below="@+id/restartLinear"
+        android:layout_toRightOf="@+id/twmLinear"
+        android:layout_marginStart="80dp"
+        android:layout_marginTop="80dp">
+
+        <ImageView
+            android:id="@+id/deepsleepImg"
+            android:gravity="center"
+            android:src="@drawable/ic_restart"
+            android:layout_width="50dp"
+            android:layout_height="50dp"/>
+
+        <TextView
+            android:id="@+id/deepsleepText"
+            android:textSize="15sp"
+            android:text="@string/deepsleep"
+            android:textAppearance="?android:attr/textAppearanceLarge"
+            android:gravity="center"
+            android:letterSpacing="0.013"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"/>
+    </LinearLayout>
+</RelativeLayout>
