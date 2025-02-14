@@ -161,7 +161,7 @@ public class VolumeUI extends Activity implements View.OnClickListener {
             } else {
                 seekBar.setProgress(volume2Progress(volume));
                 mAudioManager.setStreamVolume(mStreamType, volume, 0);
-                onVolumeChanged(mMinVolume);
+                onVolumeChanged(volume);
             }
         }
 
@@ -226,6 +226,10 @@ public class VolumeUI extends Activity implements View.OnClickListener {
                 return "Alarm Volume";
             case AudioManager.STREAM_ACCESSIBILITY:
                 return "Accessibility Volume";
+            case AudioManager.STREAM_NOTIFICATION:
+                return "Notification Volume";
+            case AudioManager.STREAM_VOICE_CALL:
+                return "Voice Call Volume";
             default:
                 return "Unknow Volume";
         }

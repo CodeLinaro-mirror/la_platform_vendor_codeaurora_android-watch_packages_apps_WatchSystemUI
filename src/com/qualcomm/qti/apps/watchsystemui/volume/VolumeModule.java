@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.KeyEvent;
 import android.os.Binder;
+import android.media.AudioManager;
 
 import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
 import com.qualcomm.qti.apps.watchsystemui.WatchSystemUIModule;
@@ -57,6 +58,11 @@ public class VolumeModule extends WatchSystemUIModule {
         public void onVolumeChanged(int streamType, int flags) {
             if (streamType == STREAM_TYPE_UNKNOWN) {
                 LogUtils.e(TAG, "no streamType");
+                return;
+            }
+
+            if (((flags & AudioManager.FLAG_SHOW_UI) == 0)) {
+                LogUtils.i(TAG, "not showUI");
                 return;
             }
             showVolumeUI(streamType);
