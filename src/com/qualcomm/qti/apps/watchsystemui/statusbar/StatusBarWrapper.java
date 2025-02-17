@@ -323,6 +323,15 @@ public class StatusBarWrapper {
         @Override
         public void onSystemBarAttributesChanged(int displayId, int appearance, AppearanceRegion[] appearanceRegions, boolean navbarColorManagedByIme,
                                                    int behavior, int requestedVisibleTypes, String packageName, LetterboxDetails[] letterboxDetails) {}
+
+        @Override
+        public void setHasNavigationBar(int displayId, boolean hasNavigationBar) {}
+
+        @Override
+        public void onDisplayRemoveSystemDecorations(int displayId) {}
+
+        @Override
+        public void onWalletLaunchGestureDetected() {}
     }
 
 }
