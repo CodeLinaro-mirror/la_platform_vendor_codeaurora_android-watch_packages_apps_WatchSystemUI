@@ -21,7 +21,7 @@ android_app {
         enabled: true,
         shrink: false,
         optimize: true,
-        obfuscate: true,
+        obfuscate: false,
         proguard_compatibility: false,
         ignore_warnings: false
     },

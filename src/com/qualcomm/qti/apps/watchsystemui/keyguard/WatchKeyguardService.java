@@ -75,12 +75,12 @@ public class WatchKeyguardService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        LogUtils.d(TAG, "onCreate() ...");
+        LogUtils.i(TAG, "onCreate() ...");
     }
 
     @Override
     public IBinder onBind(Intent intent) {
-        LogUtils.d(TAG, "onBind() ...");
+        LogUtils.i(TAG, "onBind() ...");
         return mKeyguardImpl;
     }
 
@@ -89,7 +89,7 @@ public class WatchKeyguardService extends Service {
     }
 
     private void handleDismiss(IKeyguardDismissCallback callback, CharSequence message) {
-        LogUtils.d(TAG, "handleDismiss message = " + message);
+        LogUtils.i(TAG, "handleDismiss message = " + message);
         if (callback != null) {
             try {
                 callback.onDismissSucceeded();
@@ -120,7 +120,7 @@ public class WatchKeyguardService extends Service {
             // no state change happen, ignore it.
             return;
         }
-        LogUtils.d(TAG, "keyguard state changed from:" + mKeyguardState + " to new state:" + newState);
+        LogUtils.i(TAG, "keyguard state changed from:" + mKeyguardState + " to new state:" + newState);
         mKeyguardState = newState;
         
         // first, need notify ActivityTaskManager the keyguard state is changed.
@@ -173,7 +173,7 @@ public class WatchKeyguardService extends Service {
 
         if (checkCallingOrSelfPermission(android.Manifest.permission.CONTROL_KEYGUARD)
                 != PackageManager.PERMISSION_GRANTED) {
-            LogUtils.d(TAG, "caller must have android.Manifest.permission.CONTROL_KEYGUARD to access this function:" + functionName);
+            LogUtils.e(TAG, "caller must have android.Manifest.permission.CONTROL_KEYGUARD to access this function:" + functionName);
             throw new SecurityException("Access denied to process :" + Binder.getCallingPid());
         }
     }
@@ -185,14 +185,14 @@ public class WatchKeyguardService extends Service {
         @Override
         public void setOccluded(boolean isOccluded, boolean animate) {
             checkKeyguardPermission("setOccluded");
-            LogUtils.d(TAG, "setOccluded to " + isOccluded);
+            LogUtils.i(TAG, "setOccluded to " + isOccluded);
             handleSetOccluded(isOccluded, animate);
         }
 
         @Override
         public void addStateMonitorCallback(IKeyguardStateCallback callback) {
             checkKeyguardPermission("addStateMonitorCallback");
-            LogUtils.d(TAG, "addStateMonitorCallback:" + callback);
+            LogUtils.i(TAG, "addStateMonitorCallback:" + callback);
             mKeyguardStateCallbackList.add(callback);
             try {
                 callback.onSimSecureStateChanged(false);
@@ -206,13 +206,13 @@ public class WatchKeyguardService extends Service {
         @Override
         public void verifyUnlock(IKeyguardExitCallback callback) {
             checkKeyguardPermission("verifyUnlock");
-            LogUtils.d(TAG, "verifyUnlock:" + callback);
+            LogUtils.i(TAG, "verifyUnlock:" + callback);
         }
 
         @Override
         public void dismiss(IKeyguardDismissCallback callback, CharSequence message) {
             checkKeyguardPermission("dismiss");
-            LogUtils.d(TAG, "dismiss");
+            LogUtils.i(TAG, "dismiss");
             handleDismiss(callback, message);
         }
 
@@ -229,20 +229,20 @@ public class WatchKeyguardService extends Service {
         @Override
         public void onStartedGoingToSleep(int pmSleepReason) {
             checkKeyguardPermission("onStartedGoingToSleep");
-            LogUtils.d(TAG, "onStartedGoingToSleep");
+            LogUtils.i(TAG, "onStartedGoingToSleep");
         }
 
         @Override
         public void onFinishedGoingToSleep(int pmSleepReason, boolean cameraGestureTriggered) {
             checkKeyguardPermission("onFinishedGoingToSleep");
-            LogUtils.d(TAG, "onFinishedGoingToSleep");
+            LogUtils.i(TAG, "onFinishedGoingToSleep");
             mKeyguardMainHandler.sendEmptyMessage(MSG_ON_FINISHED_GOING_TO_SLEEP);
         }
 
         @Override
         public void onStartedWakingUp(int pmWakeReason,  boolean cameraGestureTriggered) {
             checkKeyguardPermission("onStartedWakingUp");
-            LogUtils.d(TAG, "onStartedWakingUp");
+            LogUtils.i(TAG, "onStartedWakingUp");
             mKeyguardMainHandler.sendEmptyMessage(MSG_ON_STARTED_WAKING_UP);
         }
 
@@ -274,7 +274,7 @@ public class WatchKeyguardService extends Service {
         @Override
         public void setKeyguardEnabled(boolean enabled) {
             checkKeyguardPermission("setKeyguardEnabled");
-            LogUtils.d(TAG, "setKeyguardEnabled :" + enabled);
+            LogUtils.i(TAG, "setKeyguardEnabled :" + enabled);
             handleSetKeyguardEnabled(enabled);
         }
 
@@ -286,7 +286,7 @@ public class WatchKeyguardService extends Service {
         @Override
         public void doKeyguardTimeout(Bundle options) {
             checkKeyguardPermission("doKeyguardTimeout");
-            LogUtils.d(TAG, "doKeyguardTimeout");
+            LogUtils.i(TAG, "doKeyguardTimeout");
             handleDoKeyguardTimeout(options);
         }
 
@@ -308,7 +308,7 @@ public class WatchKeyguardService extends Service {
         @Override
         public void startKeyguardExitAnimation(long startTime, long fadeoutDuration) {
             checkKeyguardPermission("startKeyguardExitAnimation");
-            LogUtils.d(TAG, "startKeyguardExitAnimation startTime = " + startTime);
+            LogUtils.i(TAG, "startKeyguardExitAnimation startTime = " + startTime);
             handleStartKeyguardExitAnimation(startTime, fadeoutDuration);
         }
 
@@ -320,7 +320,7 @@ public class WatchKeyguardService extends Service {
         @Override
         public void dismissKeyguardToLaunch(Intent intentToLaunch) {
             checkKeyguardPermission("dismissKeyguardToLaunch");
-            LogUtils.d(TAG, "dismissKeyguardToLaunch");
+            LogUtils.i(TAG, "dismissKeyguardToLaunch");
             handleDismissKeyguardToLaunch(intentToLaunch);
         }
 
