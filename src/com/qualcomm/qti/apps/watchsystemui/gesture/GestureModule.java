@@ -18,7 +18,7 @@ public class GestureModule extends WatchSystemUIModule implements GestureDetecti
 
     public GestureModule(Context context) {
         super(context);
-        mGestureDetectionController = new GestureDetectionController();
+        mGestureDetectionController = new GestureDetectionController(context);
         mGestureDetectionController.registerGestureEventListener(this);
     }
 
