@@ -34,6 +34,7 @@ public class UsbDebuggingActivity extends Activity implements View.OnClickListen
     private static final String GET_KEY_FINGERPRINTS = "fingerprints";
     private static final String GET_KEY_KEY = "key";
     private UsbStateReceiver mUsbStateReceiver;
+    private boolean mIsRequestHandled;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -103,6 +104,11 @@ public class UsbDebuggingActivity extends Activity implements View.OnClickListen
         if (mUsbStateReceiver != null) {
             unregisterReceiver(mUsbStateReceiver);
         }
+
+        //If the request is not processed, it will be denied by default.
+        if (isFinishing() && !mIsRequestHandled) {
+            denyDebugging();
+        }
         super.onDestroy();
     }
 
@@ -112,6 +118,7 @@ public class UsbDebuggingActivity extends Activity implements View.OnClickListen
             IBinder b = ServiceManager.getService(ADB_SERVICE);
             IAdbManager service = IAdbManager.Stub.asInterface(b);
             service.allowDebugging(alwaysAllow, mKey);
+            mIsRequestHandled = true;
         } catch (Exception e) {
             LogUtils.e(TAG, "Usb service error", e);
         }
@@ -123,6 +130,7 @@ public class UsbDebuggingActivity extends Activity implements View.OnClickListen
             IBinder b = ServiceManager.getService(ADB_SERVICE);
             IAdbManager service = IAdbManager.Stub.asInterface(b);
             service.denyDebugging();
+            mIsRequestHandled = true;
         } catch (Exception e) {
             LogUtils.e(TAG, "Usb service error", e);
         }
