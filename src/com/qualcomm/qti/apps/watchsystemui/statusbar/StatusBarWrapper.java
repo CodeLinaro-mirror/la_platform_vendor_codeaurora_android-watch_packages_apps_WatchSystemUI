@@ -236,9 +236,6 @@ public class StatusBarWrapper {
         public void setUdfpsRefreshRateCallback(IUdfpsRefreshRateRequestCallback callback) {}
 
         @Override
-        public void onDisplayReady(int displayId) {}
-
-        @Override
         public void moveFocusedTaskToFullscreen(int displayId) {}
 
         @Override
@@ -325,13 +322,13 @@ public class StatusBarWrapper {
                                                    int behavior, int requestedVisibleTypes, String packageName, LetterboxDetails[] letterboxDetails) {}
 
         @Override
-        public void setHasNavigationBar(int displayId, boolean hasNavigationBar) {}
-
-        @Override
         public void onDisplayRemoveSystemDecorations(int displayId) {}
 
         @Override
         public void onWalletLaunchGestureDetected() {}
+
+        @Override
+        public void onDisplayAddSystemDecorations(int displayId) {}
     }
 
 }
