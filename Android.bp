@@ -23,7 +23,8 @@ android_app {
         optimize: true,
         obfuscate: false,
         proguard_compatibility: false,
-        ignore_warnings: false
+        ignore_warnings: false,
+        proguard_flags_files: ["proguard.flags"],
     },
     overrides: ["SystemUI"],
     required: [
