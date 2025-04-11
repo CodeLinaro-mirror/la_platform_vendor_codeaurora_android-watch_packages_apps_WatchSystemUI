@@ -148,7 +148,8 @@ public class StatusBarWrapper {
         public void confirmImmersivePrompt() {}
 
         @Override
-        public void immersiveModeChanged(int rootDisplayAreaId, boolean isImmersiveMode) {}
+        public void immersiveModeChanged(int rootDisplayAreaId, boolean isImmersiveMode,
+                                         int windowType) {}
 
         @Override
         public void dismissKeyboardShortcutsMenu() {}
