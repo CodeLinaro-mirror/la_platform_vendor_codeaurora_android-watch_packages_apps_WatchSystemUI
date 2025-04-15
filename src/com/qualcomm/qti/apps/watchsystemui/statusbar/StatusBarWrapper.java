@@ -20,6 +20,7 @@ import android.hardware.fingerprint.IUdfpsRefreshRateRequestCallback;
 import android.media.INearbyMediaDevicesProvider;
 import android.media.MediaRoute2Info;
 import android.view.KeyEvent;
+import com.android.internal.statusbar.DisableStates;
 import com.android.internal.statusbar.IStatusBar;
 import com.android.internal.statusbar.IStatusBarService;
 import com.android.internal.statusbar.IUndoMediaTransferCallback;
@@ -330,6 +331,9 @@ public class StatusBarWrapper {
 
         @Override
         public void onDisplayAddSystemDecorations(int displayId) {}
+
+        @Override
+        public void disableForAllDisplays(DisableStates disableStates) {}
     }
 
 }
