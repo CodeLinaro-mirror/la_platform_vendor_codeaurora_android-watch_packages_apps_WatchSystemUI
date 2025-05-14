@@ -106,7 +106,7 @@ public class VolumeUI extends Activity implements View.OnClickListener {
             case KeyEvent.KEYCODE_VOLUME_DOWN:
                 if (mCurrentVolume > mMinVolume) {
                     mAudioManager.adjustStreamVolume(mStreamType, AudioManager.ADJUST_LOWER, 0);
-                    mSeekBarVolume.setProgress((mCurrentVolume - 1));
+                    mSeekBarVolume.setProgress(volume2Progress(mCurrentVolume - 1));
                     onVolumeChanged(mCurrentVolume - 1);
                 }
                 return true;
