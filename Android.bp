@@ -12,6 +12,10 @@ android_app {
         "src/**/*.java",
     ],
 
+    libs: [
+        "UxOffloadSDK",
+    ],
+
     static_libs: [
         "androidx-constraintlayout_constraintlayout",
     ],

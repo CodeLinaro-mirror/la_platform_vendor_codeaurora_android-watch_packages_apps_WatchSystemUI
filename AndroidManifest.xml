@@ -41,6 +41,8 @@
         android:directBootAware="true"
         android:persistent="true" >
 
+        <uses-library android:name="UxOffloadSDK" />
+
         <service android:name="com.qualcomm.qti.apps.watchsystemui.WatchSystemUIService" android:exported="true" />
 
         <service android:name=".keyguard.WatchKeyguardService" android:exported="true" />

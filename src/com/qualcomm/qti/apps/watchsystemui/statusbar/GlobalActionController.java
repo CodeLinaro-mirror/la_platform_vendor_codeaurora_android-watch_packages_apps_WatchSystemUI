@@ -28,14 +28,14 @@ import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.StatusBarCallbackManager;
 import com.qualcomm.qti.apps.watchsystemui.WatchSystemUIModule;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.StatusBarWrapper;
+import com.qualcomm.qti.apps.watchsystemui.statusbar.SuspendModeHelper;
 import java.util.ArrayList;
 
 public class GlobalActionController extends WatchSystemUIModule implements StatusBarWrapper.Callback {
     private static final String TAG = GlobalActionController.class.getSimpleName();
     private static final String TWM_TYPE = "twm_type";
     private static final String REBOOT_TWM = "twm";
-    private static final String ACTION_TRIGGER_HIBERNATE = "com.qualcomm.qti.intent.action.ACTION_TRIGGER_HIBERNATE";
-    private static final String ACTION_TRIGGER_DEEPSLEEP = "com.qualcomm.qti.intent.action.ACTION_TRIGGER_DEEPSLEEP";
+    private SuspendModeHelper mSuspendModeHelper;
     private StatusBarCallbackManager mStatusBarCallbackManager = StatusBarCallbackManager.getInstance();
     private PowerManager mPowerManager;
     private Context mContext;
@@ -54,6 +54,7 @@ public class GlobalActionController extends WatchSystemUIModule implements Statu
         LogUtils.i(TAG, "GlobalActionController start...");
         mStatusBarCallbackManager.registerCallback(this);
         mPowerManager  = (PowerManager) mContext.getSystemService(Context.POWER_SERVICE);
+        mSuspendModeHelper = new SuspendModeHelper(mContext, mHandler);
     }
 
     @Override
@@ -197,11 +198,7 @@ public class GlobalActionController extends WatchSystemUIModule implements Statu
             long identity = Binder.clearCallingIdentity();
             try {
                 if (TWM_HIBERNATE == twmType) {
-                    Intent intent = new Intent(ACTION_TRIGGER_HIBERNATE);
-                    intent.addFlags(Intent.FLAG_RECEIVER_REGISTERED_ONLY);
-                    intent.setPackage("android");
-                    LogUtils.i(TAG, "Send hibernate broadcast:" + intent);
-                    mContext.sendBroadcastAsUser(intent, UserHandle.ALL);
+                    mSuspendModeHelper.requestEnterSuspendMode(SuspendModeHelper.USER_TRIGGER_HIBERNATE_MODE);
                 } else if (TWM_SHUTDOWN == twmType) {
                     mHandler.post(() -> {
                         mPowerManager.shutdown(false, REBOOT_TWM, true);
@@ -220,10 +217,7 @@ public class GlobalActionController extends WatchSystemUIModule implements Statu
         public void onSelect() {
             long identity = Binder.clearCallingIdentity();
             try {
-                Intent intent = new Intent(ACTION_TRIGGER_DEEPSLEEP);
-                intent.addFlags(Intent.FLAG_RECEIVER_REGISTERED_ONLY);
-                intent.setPackage("android");
-                mContext.sendBroadcastAsUser(intent, UserHandle.ALL);
+                mSuspendModeHelper.requestEnterSuspendMode(SuspendModeHelper.USER_TRIGGER_DEEPSLEEP_MODE);
             } catch (Exception e) {
                 LogUtils.e(TAG, "failed to enter DeepSleep:" + e);
             } finally {

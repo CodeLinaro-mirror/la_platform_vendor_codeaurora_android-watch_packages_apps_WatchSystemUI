@@ -22,8 +22,8 @@
 */
 -->
 <resources>
-    <bool name="support_twm">false</bool>
-    <bool name="support_deepsleep">false</bool>
-    <integer name="config_twm">0</integer>
-    <integer name="config_deepsleep">0</integer>
+    <bool name="support_twm">true</bool>
+    <bool name="support_deepsleep">true</bool>
+    <integer name="config_twm">1</integer>
+    <integer name="config_deepsleep">1</integer>
 </resources>
