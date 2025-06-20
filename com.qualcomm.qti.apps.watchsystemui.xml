@@ -15,5 +15,6 @@
         <permission name="android.permission.REBOOT"/>
         <permission name="android.permission.SHUTDOWN"/>
         <permission name="android.permission.INTERACT_ACROSS_USERS_FULL"/>
+        <permission name="android.permission.REMOTE_AUDIO_PLAYBACK"/>
     </privapp-permissions>
 </permissions>

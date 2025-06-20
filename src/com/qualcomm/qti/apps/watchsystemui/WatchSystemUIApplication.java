@@ -16,6 +16,7 @@ import com.qualcomm.qti.apps.watchsystemui.statusbar.GlobalActionController;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.ShutdownUI;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.ToastUI;
 import com.qualcomm.qti.apps.watchsystemui.volume.VolumeModule;
+import com.qualcomm.qti.apps.watchsystemui.media.RingtoneModule;
 import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
 
 import java.util.ArrayList;
@@ -32,7 +33,8 @@ public class WatchSystemUIApplication extends Application {
          VolumeModule.class,
          GlobalActionController.class,
          ShutdownUI.class,
-         ToastUI.class
+         ToastUI.class,
+         RingtoneModule.class
     };
 
     private List<WatchSystemUIModule> mSystemUIModules = new ArrayList<>();
