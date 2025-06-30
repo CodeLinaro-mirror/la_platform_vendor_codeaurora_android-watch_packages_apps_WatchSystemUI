@@ -16,6 +16,11 @@ import android.media.AudioManager;
 import android.widget.TextView;
 import android.widget.SeekBar;
 
+import android.media.MediaPlayer;
+import java.io.IOException;
+import android.media.RingtoneManager;
+import android.net.Uri;
+
 import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
 import com.qualcomm.qti.apps.watchsystemui.R;
 
@@ -31,11 +36,14 @@ public class VolumeUI extends Activity implements View.OnClickListener {
     private static final int VALUE_MULTIPLIER = 100;
     private static final int MSG_FINISH_DELAY = 5000; //5s
     private static final int MSG_FINISH_ACTIVITY = 0;
+    private static final int MSG_PLAYAUDIO_COMPLETED = 1;
 
     private int mCurrentVolume;
     private int mMaxVolume;
     private int mMinVolume;
     private VolumeUIHandler mVolumeUIHandler;
+    private MediaPlayer mMediaPlayer;
+    private int mAudioFileDuration;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -50,8 +58,22 @@ public class VolumeUI extends Activity implements View.OnClickListener {
         mCurrentVolume = mAudioManager.getStreamVolume(mStreamType);
         LogUtils.i(TAG, "streamType " + mStreamType + ", max " + mMaxVolume + ", min " + mMinVolume + ", current " + mCurrentVolume);
 
+        initPlayer();
         initView();
         initSeekBar();
+    }
+
+    private void initPlayer() {
+        mMediaPlayer = new MediaPlayer();
+        try {
+            Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE);
+            mMediaPlayer.setDataSource(this, uri);
+            mMediaPlayer.setAudioStreamType(mStreamType);
+            mMediaPlayer.prepare();
+            mAudioFileDuration = mMediaPlayer.getDuration();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private void initView() {
@@ -89,6 +111,13 @@ public class VolumeUI extends Activity implements View.OnClickListener {
     @Override
     protected void onDestroy() {
         LogUtils.i(TAG, "onDestroy");
+        if (mMediaPlayer != null) {
+            if (mMediaPlayer.isPlaying()) {
+                mMediaPlayer.stop();
+            }
+            mMediaPlayer.release();
+        }
+
         super.onDestroy();
     }
 
@@ -190,11 +219,33 @@ public class VolumeUI extends Activity implements View.OnClickListener {
         LogUtils.i(TAG, "onVolumeChanged current " + mCurrentVolume + ", new volume " + volume);
         mCurrentVolume = volume;
         scheduleAutoFinish();
+        playNotificationSound();
+    }
+
+    private void playNotificationSound() {
+        LogUtils.i(TAG, "play audio");
+        if (mMediaPlayer.isPlaying()) {
+            mMediaPlayer.pause();
+            mMediaPlayer.seekTo(0);
+        }
+        mVolumeUIHandler.removeMessages(MSG_PLAYAUDIO_COMPLETED);
+        mMediaPlayer.start();
+
+        Message msg = mVolumeUIHandler.obtainMessage(MSG_PLAYAUDIO_COMPLETED);
+        mVolumeUIHandler.sendMessageDelayed(msg, mAudioFileDuration);
+    }
+
+    private void onPlayCompleted() {
+        //audio file meta set Loop true, must pause
+        if (mMediaPlayer.isPlaying()) {
+            mMediaPlayer.pause();
+            mMediaPlayer.seekTo(0);
+        }
     }
 
     private void scheduleAutoFinish() {
         LogUtils.i(TAG, "scheduleAutoFinish");
-        mVolumeUIHandler.removeCallbacksAndMessages(null);
+        mVolumeUIHandler.removeMessages(MSG_FINISH_ACTIVITY);
         Message msg = mVolumeUIHandler.obtainMessage(MSG_FINISH_ACTIVITY);
         mVolumeUIHandler.sendMessageDelayed(msg, MSG_FINISH_DELAY);
     }
@@ -210,6 +261,10 @@ public class VolumeUI extends Activity implements View.OnClickListener {
                 case MSG_FINISH_ACTIVITY:
                     LogUtils.i(TAG, "No action, finish activity");
                     finish();
+                    break;
+                case MSG_PLAYAUDIO_COMPLETED:
+                    onPlayCompleted();
+                    break;
                 default:
                     break;
             }
