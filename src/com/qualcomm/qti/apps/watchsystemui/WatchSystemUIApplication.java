@@ -14,6 +14,7 @@ import com.qualcomm.qti.apps.watchsystemui.gesture.GestureModule;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.StatusBarModule;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.GlobalActionController;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.ShutdownUI;
+import com.qualcomm.qti.apps.watchsystemui.statusbar.ToastUI;
 import com.qualcomm.qti.apps.watchsystemui.volume.VolumeModule;
 import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
 
@@ -30,7 +31,8 @@ public class WatchSystemUIApplication extends Application {
          StatusBarModule.class,
          VolumeModule.class,
          GlobalActionController.class,
-         ShutdownUI.class
+         ShutdownUI.class,
+         ToastUI.class
     };
 
     private List<WatchSystemUIModule> mSystemUIModules = new ArrayList<>();

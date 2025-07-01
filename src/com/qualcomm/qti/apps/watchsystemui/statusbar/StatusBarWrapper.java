@@ -4,6 +4,7 @@
  */
 package com.qualcomm.qti.apps.watchsystemui.statusbar;
 
+import android.annotation.Nullable;
 import android.app.ITransientNotificationCallback;
 import android.content.Context;
 import android.content.ComponentName;
@@ -74,9 +75,27 @@ public class StatusBarWrapper {
         }
     }
 
+    public void onShowToastUi(int uid, String packageName, IBinder token, CharSequence text, IBinder windowToken, int duration,
+            @Nullable ITransientNotificationCallback callback, int displayId) {
+        ArrayList<Callback> callbacks = mStatusBarCallbackManager.getCallbacks();
+        for (Callback cb : callbacks) {
+            cb.handleShowToastUI(uid, packageName, token, text, windowToken, duration, callback, displayId);
+        }
+    }
+
+    public void onHideToast(String packageName, IBinder token) {
+        ArrayList<Callback> callbacks = mStatusBarCallbackManager.getCallbacks();
+        for (Callback cb : callbacks) {
+            cb.handleHideToast(packageName, token);
+        }
+    }
+
     public interface Callback {
         default void handleShowGlobalActionsMenu() {}
         default void handleShowShutdownUI(boolean isReboot, String reason) {}
+        default void handleShowToastUI(int uid, String packageName, IBinder token, CharSequence text, IBinder windowToken, int duration,
+            @Nullable ITransientNotificationCallback callback, int displayId) {}
+        default void handleHideToast(String packageName, IBinder token) {}
     }
 
     private class StatusBarImpl extends IStatusBar.Stub {
@@ -89,6 +108,17 @@ public class StatusBarWrapper {
         @Override
         public void showShutdownUi(boolean isReboot, String reason) {
             onShowShutdownUi(isReboot, reason);
+        }
+
+        @Override
+        public void showToast(int uid, String packageName, IBinder token, CharSequence text, IBinder windowToken, int duration,
+                                ITransientNotificationCallback callback,int displayId) {
+            onShowToastUi(uid, packageName, token, text, windowToken, duration,callback, displayId);
+        }
+
+        @Override
+        public void hideToast(String packageName, IBinder token) {
+            onHideToast(packageName, token);
         }
 
         @Override
@@ -299,13 +329,6 @@ public class StatusBarWrapper {
 
         @Override
         public void startTracing() {}
-
-        @Override
-        public void hideToast(String packageName, IBinder token) {}
-
-        @Override
-        public void showToast(int uid, String packageName, IBinder token, CharSequence text, IBinder windowToken, int duration,
-                                ITransientNotificationCallback callback,int displayId) {}
 
         @Override
         public void dismissInattentiveSleepWarning(boolean animated) {}
