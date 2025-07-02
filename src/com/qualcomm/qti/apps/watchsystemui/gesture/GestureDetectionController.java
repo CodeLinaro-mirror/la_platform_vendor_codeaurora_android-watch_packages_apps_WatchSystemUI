@@ -90,10 +90,10 @@ public class GestureDetectionController {
             case MotionEvent.ACTION_UP:
                 if (isNotInExclusionArea && isGestureDetected && isInEdgeRegion(mStartX)) {
                     mCallback.onBackEvent(event.getRawX(), event.getRawY(), mVelocityTracker.getXVelocity(), mVelocityTracker.getYVelocity());
-                    isGestureDetected = false;
-                    mStartX = 0;
-                    mStartY = 0;
                 }
+                isGestureDetected = false;
+                mStartX = 0;
+                mStartY = 0;
                 break;
             case MotionEvent.ACTION_MOVE:
                 mEndX = event.getRawX();
