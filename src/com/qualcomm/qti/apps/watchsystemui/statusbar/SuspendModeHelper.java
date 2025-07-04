@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 import android.widget.TextView;
+import android.widget.Toast;
 import android.os.Handler;
 import static android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
 import com.qualcomm.qti.apps.watchsystemui.R;
@@ -19,18 +20,28 @@ import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
 import com.qualcomm.qti.offload.watchmode.AbstractModeCallback;
 import com.qualcomm.qti.offload.watchmode.WatchModeManager;
 import com.qualcomm.qti.offload.watchmode.WatchMode;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class SuspendModeHelper {
-
     private static final String TAG = SuspendModeHelper.class.getSimpleName();
-    public static final int USER_TRIGGER_DEEPSLEEP_MODE = 1;
-    public static final int USER_TRIGGER_HIBERNATE_MODE = 2;
+    private static final Map<WatchMode, Integer> TOAST_TEXT_MAP = new HashMap<>();
+    private static final Map<WatchMode, Integer> DIALOG_TEXT_MAP = new HashMap<>();
+    private AtomicBoolean mRequesting = new AtomicBoolean(false);
     private Context mContext;
     private Handler mHandler;
     private Dialog mDialog;
-
     private ModeCallbackImpl mModeCallback;
     private final WatchModeManager mWatchModeManager;
+
+    static {
+        TOAST_TEXT_MAP.put(WatchMode.MODE_DEEPSLEEP, R.string.deepsleep_fail);
+        TOAST_TEXT_MAP.put(WatchMode.MODE_HIBERNATE, R.string.hibernate_fail);
+
+        DIALOG_TEXT_MAP.put(WatchMode.MODE_DEEPSLEEP, R.string.enter_deepsleep);
+        DIALOG_TEXT_MAP.put(WatchMode.MODE_HIBERNATE, R.string.enter_hibernate);
+    }
 
     public SuspendModeHelper(Context context, Handler handler) {
         mContext = context;
@@ -40,21 +51,10 @@ public class SuspendModeHelper {
         mWatchModeManager.registerModeCallback(mModeCallback);
     }
 
-    public void requestEnterSuspendMode(int mode) {
-        int res = -1;
-        switch (mode) {
-            case USER_TRIGGER_DEEPSLEEP_MODE:
-                res = mWatchModeManager.requestEnterMode(WatchMode.MODE_DEEPSLEEP);
-                break;
-
-            case USER_TRIGGER_HIBERNATE_MODE:
-                res = mWatchModeManager.requestEnterMode(WatchMode.MODE_HIBERNATE);
-                break;
-
-            default:
-                break;
-        }
-        if (res == 0) {
+    public void requestEnterSuspendMode(WatchMode mode) {
+        int res = mWatchModeManager.requestEnterMode(mode);
+        if (res == WatchModeManager.REQUEST_SUCCESS) {
+            mRequesting.set(true);
             mHandler.post(() -> {
                 showEnteringSuspendUI(mode);
             });
@@ -66,30 +66,27 @@ public class SuspendModeHelper {
     }
 
     private void dismissEnterUI() {
-        if (mDialog == null) {
-            LogUtils.i(TAG, "no ui to dismiss");
-            return;
+        if (mDialog != null) {
+            mDialog.dismiss();
+            mDialog = null;
         }
-
-        mDialog.dismiss();
-        mDialog = null;
     }
 
-    private void onPreEnterInternal(int mode) {
+    private void onPreEnterInternal() {
         mHandler.post(() -> {
             dismissEnterUI();
         });
     }
 
-    private void onErrorInternal(int mode, int errCode) {
+    private void onErrorInternal(WatchMode mode, int errCode) {
         mHandler.post(() -> {
             dismissEnterUI();
             toastEnterFail(mode);
         });
     }
 
-    public void showEnteringSuspendUI(int mode) {
-        LogUtils.i(TAG, "show entering suspend UI");
+    public void showEnteringSuspendUI(WatchMode mode) {
+        LogUtils.d(TAG, "show entering suspend UI");
         mDialog = new Dialog(mContext, R.style.Theme_WatchSystemUI_Dialog_GlobalActions);
         Window window = mDialog.getWindow();
         window.requestFeature(Window.FEATURE_NO_TITLE);
@@ -113,35 +110,59 @@ public class SuspendModeHelper {
         window.setWindowAnimations(R.style.Animation_GlobalAction);
         mDialog.setContentView(R.layout.shutdownui);
         mDialog.setCancelable(false);
-        TextView messageView = mDialog.findViewById(R.id.reasonText);
-        messageView.setText("entering DeepSleep");
-
+        TextView messageView = mDialog.findViewById(R.id.message);
+        messageView.setText(getDialogTextFromMode(mode));
         mDialog.show();
     }
 
-    public void toastEnterFail(int mode) {
-        LogUtils.i(TAG, "toast enter fail");
+    public void toastEnterFail(WatchMode mode) {
+        LogUtils.d(TAG, "toast enter fail");
+        String messageText = getToastTextFromMode(mode);
+        Toast.makeText(mContext, messageText, Toast.LENGTH_SHORT).show();
+    }
+
+    private String getDialogTextFromMode(WatchMode mode) {
+        return getTextFromMode(DIALOG_TEXT_MAP, mode);
+    }
+
+    private String getToastTextFromMode(WatchMode mode) {
+        return getTextFromMode(TOAST_TEXT_MAP, mode);
+    }
+
+    private String getTextFromMode(Map<WatchMode, Integer> resMap, WatchMode mode) {
+        Integer resId = resMap.get(mode);
+        return (resId != null) ? mContext.getString(resId) : "";
     }
 
     private final class ModeCallbackImpl extends AbstractModeCallback {
         @Override
         public void onPreEnter(int mode) {
-            LogUtils.i(TAG, "on pre enter");
-            onPreEnterInternal(mode);
+            if (mRequesting.get()) {
+                LogUtils.d(TAG, "on pre enter");
+                onPreEnterInternal();
+            }
         }
+
         @Override
         public void onEnter(int mode) {
-            LogUtils.i(TAG, "callback enter");
+            if (mRequesting.get()) {
+                LogUtils.d(TAG, "callback enter");
+            }
         }
+
         @Override
         public void onExit(int mode) {
-            LogUtils.i(TAG, "callback exit");
+            if (mRequesting.getAndSet(false)) {
+                LogUtils.d(TAG, "callback exit");
+            }
         }
 
         @Override
         public void onError(int mode, int errCode) {
-            LogUtils.i(TAG, "callback onError");
-            onErrorInternal(mode, errCode);
+            if (mRequesting.getAndSet(false)) {
+                LogUtils.e(TAG, "callback onError");
+                onErrorInternal(WatchMode.getModeByValue(mode), errCode);
+            }
         }
     }
 }
