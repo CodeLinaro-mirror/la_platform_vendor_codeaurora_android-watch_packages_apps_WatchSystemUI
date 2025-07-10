@@ -16,8 +16,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.Message;
 import android.os.PowerManager;
-import android.util.Log;
+
 import com.android.internal.annotations.GuardedBy;
+import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
 
 
 public class RingtonePlayer {
@@ -34,9 +35,10 @@ public class RingtonePlayer {
     @GuardedBy("mLock")
     private Handler mHandler;
 
-    public void play(Context context, Uri uri, boolean looping, AudioAttributes attributes, float volume) {
+    public void play(Context context, Uri uri, boolean looping, AudioAttributes attr,
+                     float volume) {
         if (DEBUG) {
-            Log.d(TAG, "play uri=" + uri);
+            LogUtils.d(TAG, "play uri=" + uri);
         }
         synchronized (mLock) {
             if (mHandler == null) {
@@ -45,19 +47,19 @@ public class RingtonePlayer {
                 try {
                     mLock.wait();
                 } catch (InterruptedException e) {
-                    Log.e(TAG, "Interrupted while waiting for handler creation", e);
+                    LogUtils.e(TAG, "Interrupted while waiting for handler creation", e);
                 }
             }
             acquireWakeLock();
             Message msg = mHandler.obtainMessage(MSG_PLAY);
-            msg.obj = new PlaybackInfo(context, uri, looping, attributes, volume);
+            msg.obj = new PlaybackInfo(context, uri, looping, attr, volume);
             mHandler.sendMessage(msg);
         }
     }
 
     public void stop() {
         if (DEBUG) {
-            Log.d(TAG, "stop");
+            LogUtils.d(TAG, "stop");
         }
         synchronized (mLock) {
             if (mHandler != null) {
@@ -70,7 +72,8 @@ public class RingtonePlayer {
     public void setUsesWakeLock(Context context) {
         synchronized (mLock) {
             if (mWakeLock != null || mThread != null) {
-                throw new RuntimeException("setUsesWakeLock must be called before the first call to play()");
+                throw new RuntimeException("setUsesWakeLock must be called before the first call " +
+                        "to play()");
             }
             PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
             mWakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
@@ -90,7 +93,8 @@ public class RingtonePlayer {
         }
     }
 
-    private final class AudioPlaybackThread extends Thread implements OnCompletionListener, OnErrorListener {
+    private final class AudioPlaybackThread extends Thread
+            implements OnCompletionListener, OnErrorListener {
         private MediaPlayer mPlayer;
         private int mNotificationRampTimeMs = 0;
         private AudioAttributes mFocusAttributes;
@@ -128,13 +132,13 @@ public class RingtonePlayer {
 
         private void startSound(PlaybackInfo info) {
             if (DEBUG) {
-                Log.d(TAG, "startSound " + info);
+                LogUtils.d(TAG, "startSound " + info);
             }
 
             MediaPlayer player = null;
             try {
                 player = new MediaPlayer();
-                mFocusAttributes = info.attributes;
+                mFocusAttributes = info.attr;
                 if (mFocusAttributes == null) {
                     mFocusAttributes = new AudioAttributes.Builder()
                             .setUsage(AudioAttributes.USAGE_NOTIFICATION)
@@ -149,20 +153,28 @@ public class RingtonePlayer {
                 player.setOnErrorListener(this);
                 player.prepare();
 
-                AudioManager audioManager = (AudioManager) info.context.getSystemService(Context.AUDIO_SERVICE);
+                AudioManager audioManager = (AudioManager) info.context
+                        .getSystemService(Context.AUDIO_SERVICE);
                 if (!audioManager.isMusicActiveRemotely()) {
                     if (DEBUG) {
-                        Log.d(TAG, "requesting AudioFocus");
+                        LogUtils.d(TAG, "requesting AudioFocus");
                     }
-                    int focusGain = info.looping ? AudioManager.AUDIOFOCUS_GAIN : AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK;
-                    mNotificationRampTimeMs = audioManager.getFocusRampTimeMs(focusGain, mFocusAttributes);
+                    int focusGain;
+                    if (info.looping) {
+                        focusGain = AudioManager.AUDIOFOCUS_GAIN;
+                    } else {
+                        focusGain = AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK;
+                    }
+                    mNotificationRampTimeMs = audioManager
+                            .getFocusRampTimeMs(focusGain, mFocusAttributes);
                     audioManager.requestAudioFocus(null, mFocusAttributes, focusGain, 0);
                     mAudioManagerWithAudioFocus = audioManager;
                 }
 
                 if (mNotificationRampTimeMs > 0) {
                     if (DEBUG) {
-                        Log.d(TAG, "notification will be delayed by " + mNotificationRampTimeMs + "ms");
+                        LogUtils.d(TAG, "notification will be delayed by "
+                                + mNotificationRampTimeMs + "ms");
                     }
                     Thread.sleep(mNotificationRampTimeMs);
                 }
@@ -174,13 +186,13 @@ public class RingtonePlayer {
                 mPlayer = player;
                 if (mp != null) {
                     if (DEBUG) {
-                        Log.d(TAG, "release first ");
+                        LogUtils.d(TAG, "release first ");
                     }
                     mp.pause();
                     mp.release();
                 }
             } catch (Exception e) {
-                Log.w(TAG, "error loading sound for " + info.uri, e);
+                LogUtils.e(TAG, "error loading sound for " + info.uri, e);
                 if (player != null) {
                     player.release();
                 }
@@ -190,13 +202,13 @@ public class RingtonePlayer {
 
         private void stopSound(boolean fromCompletion) {
             if (DEBUG) {
-                Log.d(TAG, "stopSound " + fromCompletion);
+                LogUtils.d(TAG, "stopSound " + fromCompletion);
             }
             if (mPlayer != null) {
                 try {
                     mPlayer.stop();
                 } catch (IllegalStateException e) {
-                    Log.w(TAG, "Failed to stop MediaPlayer, likely already stopped.");
+                    LogUtils.e(TAG, "Failed to stop MediaPlayer, likely already stopped.");
                 }
                 mPlayer.release();
                 mPlayer = null;
@@ -206,7 +218,7 @@ public class RingtonePlayer {
             if (!fromCompletion) {
                 if (Looper.myLooper() != null) {
                     if (DEBUG) {
-                        Log.d(TAG, "Quitting looper from explicit stop.");
+                        LogUtils.d(TAG, "Quitting looper from explicit stop.");
                     }
                     Looper.myLooper().quit();
                     synchronized (mLock) {
@@ -220,7 +232,7 @@ public class RingtonePlayer {
         private void abandonAudioFocus() {
             if (mAudioManagerWithAudioFocus != null) {
                 if (DEBUG) {
-                    Log.d(TAG, "abandoning AudioFocus");
+                    LogUtils.d(TAG, "abandoning AudioFocus");
                 }
                 mAudioManagerWithAudioFocus.abandonAudioFocus(null);
                 mAudioManagerWithAudioFocus = null;
@@ -231,14 +243,14 @@ public class RingtonePlayer {
         @Override
         public void onCompletion(MediaPlayer mp) {
             if (DEBUG) {
-                Log.d(TAG, "onCompletion() handled directly in AudioPlaybackThread.");
+                LogUtils.d(TAG, "onCompletion() handled directly in AudioPlaybackThread.");
             }
             stopSound(true);
         }
 
         @Override
         public boolean onError(MediaPlayer mp, int what, int extra) {
-            Log.e(TAG, "error " + what + " (extra=" + extra + ") playing notification");
+            LogUtils.e(TAG, "error " + what + " (extra=" + extra + ") playing notification");
             stopSound(true);
             return true;
         }
@@ -248,21 +260,22 @@ public class RingtonePlayer {
         final Context context;
         final Uri uri;
         final boolean looping;
-        final AudioAttributes attributes;
+        final AudioAttributes attr;
         final float volume;
 
-        PlaybackInfo(Context context, Uri uri, boolean looping, AudioAttributes attributes, float volume) {
+        PlaybackInfo(Context context, Uri uri, boolean looping, AudioAttributes attr,
+                     float volume) {
             this.context = context;
             this.uri = uri;
             this.looping = looping;
-            this.attributes = attributes;
+            this.attr = attr;
             this.volume = volume;
         }
 
         @Override
         public String toString() {
-            return "PlaybackInfo {  uri=" + uri  + " looping=" + looping + " attributes=" + attributes
-                    + " volume=" + volume +" }";
+            return "PlaybackInfo {  uri=" + uri + " looping=" + looping + " attributes=" + attr
+                    + " volume=" + volume + " }";
         }
     }
 
