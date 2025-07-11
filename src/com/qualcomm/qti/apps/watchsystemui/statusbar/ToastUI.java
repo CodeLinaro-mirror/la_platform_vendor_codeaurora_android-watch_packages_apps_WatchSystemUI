@@ -48,6 +48,7 @@ import java.util.Objects;
 
 public class ToastUI extends WatchSystemUIModule implements StatusBarWrapper.Callback {
     private static final String TAG = ToastUI.class.getSimpleName();
+    private final int WATCH_DEFAULT_GRAVITY = 17;
     private StatusBarCallbackManager mStatusBarCallbackManager = StatusBarCallbackManager.getInstance();
     private Context mContext;
     private CharSequence mText;
@@ -57,7 +58,6 @@ public class ToastUI extends WatchSystemUIModule implements StatusBarWrapper.Cal
     private ToastPresenter mPresenter;
     private LayoutInflater mLayoutInflater;
     private boolean mHasCustomAnimation = false;
-    private int mDefaultGravity = 17;
     private int mDefaultX = 0;
     private int mDefaultY = 0;
     private int mDefaultHorizontalMargin = 0;
@@ -121,32 +121,31 @@ public class ToastUI extends WatchSystemUIModule implements StatusBarWrapper.Cal
         if (mPresenter != null) {
             //if there's a toast already showing that we haven't tried hiding yet, hide it
             hideCurrentToast();
-        } else {
-            //else show toast
-            UserHandle userHandle = UserHandle.getUserHandleForUid(uid);
-            Context context;
-            try {
-                context = mContext.createContextAsUser(userHandle, 0);
-            } catch (IllegalStateException e) {
-                LogUtils.e(TAG, "ToastUI cannot create context:" + e);
-                return;
-            }
-
-            DisplayManager mDisplayManager = mContext.getSystemService(DisplayManager.class);
-            Display display = mDisplayManager.getDisplay(displayId);
-            if (display == null) {
-                LogUtils.e(TAG, "ToastUI stodisplay is null");
-                return;
-            }
-            Context displayContext = context.createDisplayContext(display);
-            mLayoutInflater = LayoutInflater.from(displayContext);
-            mText = text;
-            mCallback = callback;
-            mPresenter = new ToastPresenter(displayContext, mIAccessibilityManager, mNotificationManager, packageName);
-            mPresenter.getLayoutParams().setTrustedOverlay();
-            mPresenter.show(inflateToastView(), token, windowToken, duration, mDefaultGravity, mDefaultX, mDefaultY,
-                    mDefaultHorizontalMargin, mDefaultVerticalMargin, mCallback, mHasCustomAnimation);
         }
+        //show toast
+        UserHandle userHandle = UserHandle.getUserHandleForUid(uid);
+        Context context;
+        try {
+            context = mContext.createContextAsUser(userHandle, 0);
+        } catch (IllegalStateException e) {
+            LogUtils.e(TAG, "ToastUI cannot create context:" + e);
+            return;
+        }
+
+        DisplayManager mDisplayManager = mContext.getSystemService(DisplayManager.class);
+        Display display = mDisplayManager.getDisplay(displayId);
+        if (display == null) {
+            LogUtils.e(TAG, "ToastUI stodisplay is null");
+            return;
+        }
+        Context displayContext = context.createDisplayContext(display);
+        mLayoutInflater = LayoutInflater.from(displayContext);
+        mText = text;
+        mCallback = callback;
+        mPresenter = new ToastPresenter(displayContext, mIAccessibilityManager, mNotificationManager, packageName);
+        mPresenter.getLayoutParams().setTrustedOverlay();
+        mPresenter.show(inflateToastView(), token, windowToken, duration, WATCH_DEFAULT_GRAVITY, mDefaultX, mDefaultY,
+                mDefaultHorizontalMargin, mDefaultVerticalMargin, mCallback, mHasCustomAnimation);
     }
 
     private View inflateToastView() {

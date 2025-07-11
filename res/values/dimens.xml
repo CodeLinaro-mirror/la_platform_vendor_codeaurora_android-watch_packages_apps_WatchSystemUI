@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  * Changes from Qualcomm Technologies, Inc. are provided under the following license:
+  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+  * SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
+<resources>
+    <!-- Toast UI -->
+    <dimen name="toast_ui_layout_margin">16dp</dimen>
+    <dimen name="toast_ui_padding">16dp</dimen>
+    <dimen name="toast_ui_text_padding">12dp</dimen>
+
+    <!-- Global Actions -->
+    <dimen name="global_actions_layout_width">80dp</dimen>
+    <dimen name="global_actions_layout_margin">80dp</dimen>
+    <dimen name="global_actions_layout_image_width">50dp</dimen>
+    <dimen name="global_actions_layout_image_height">50dp</dimen>
+    <dimen name="global_actions_image_text_size">15sp</dimen>
+    <dimen name="global_actions_lettter_spacing_size">0.013</dimen>
+
+    <!-- Shutdown UI -->
+    <dimen name="shutdown_ui_space_height">0dp</dimen>
+    <dimen name="shutdown_ui_space_weight">6</dimen>
+    <dimen name="shutdown_ui_text_height">32sp</dimen>
+    <dimen name="shutdown_ui_reason_text_size">18sp</dimen>
+    <dimen name="shutdown_ui_message_text_size">24sp</dimen>
+    <dimen name="shutdown_ui_text_layout_margin">24dp</dimen>
+</resources>
