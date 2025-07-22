@@ -83,7 +83,7 @@ public class RingtonePlayer {
 
     private void acquireWakeLock() {
         if (mWakeLock != null) {
-            mWakeLock.acquire(10000L);
+            mWakeLock.acquire();
         }
     }
 
