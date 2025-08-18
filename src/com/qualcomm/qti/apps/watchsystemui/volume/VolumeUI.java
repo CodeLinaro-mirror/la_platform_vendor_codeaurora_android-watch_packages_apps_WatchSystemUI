@@ -106,6 +106,7 @@ public class VolumeUI extends Activity implements View.OnClickListener {
         super.onPause();
         LogUtils.i(TAG, "onPause");
         mVolumeUIHandler.removeCallbacksAndMessages(null);
+        onPlayCompleted();
     }
 
     @Override
@@ -236,6 +237,7 @@ public class VolumeUI extends Activity implements View.OnClickListener {
     }
 
     private void onPlayCompleted() {
+        LogUtils.d(TAG, "onPlayCompleted");
         //audio file meta set Loop true, must pause
         if (mMediaPlayer.isPlaying()) {
             mMediaPlayer.pause();
