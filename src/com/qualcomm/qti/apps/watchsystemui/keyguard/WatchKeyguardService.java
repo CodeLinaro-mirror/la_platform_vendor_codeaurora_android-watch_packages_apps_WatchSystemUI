@@ -197,7 +197,7 @@ public class WatchKeyguardService extends Service {
             try {
                 callback.onSimSecureStateChanged(false);
                 callback.onShowingStateChanged(isKeyguardShowing(), ActivityManager.getCurrentUser());
-                callback.onInputRestrictedStateChanged(true);
+                callback.onInputRestrictedStateChanged(isKeyguardShowing());
             } catch (RemoteException e) {
                 LogUtils.d(TAG, "failed to call remote callback:", e);
             }
