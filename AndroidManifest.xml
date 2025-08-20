@@ -50,7 +50,6 @@
 
         <service android:name=".screenshot.ScreenshotService"
             android:permission="com.android.systemui.permission.SELF"
-            android:process=":screenshot"
             android:exported="false" />
 
         <activity
