@@ -45,11 +45,12 @@ public class VolumeModule extends WatchSystemUIModule {
         mVolumeController.stop();
     }
 
-    private void showVolumeUI(int streamType) {
+    private void showVolumeUI(int streamType, boolean isPlaySound) {
         LogUtils.i(TAG, "showVolumeUI");
         Intent intent = new Intent(mContext, VolumeUI.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         intent.putExtra(VolumeUI.STREAM_TYPE, streamType);
+        intent.putExtra(VolumeUI.IS_PLAY_SOUND, isPlaySound);
         mContext.startActivity(intent);
     }
 
@@ -65,7 +66,9 @@ public class VolumeModule extends WatchSystemUIModule {
                 LogUtils.i(TAG, "not showUI");
                 return;
             }
-            showVolumeUI(streamType);
+
+            boolean isPlaySound = (flags & AudioManager.FLAG_PLAY_SOUND) != 0;
+            showVolumeUI(streamType, isPlaySound);
         }
     }
 }

@@ -32,6 +32,7 @@ public class VolumeUI extends Activity implements View.OnClickListener {
     private SeekBar mSeekBarVolume;
 
     public static final String STREAM_TYPE = "stream_type";
+    public static final String IS_PLAY_SOUND = "is_play_sound";
     private static final int STREAM_TYPE_UNKNOWN = -1;
     private static final int VALUE_MULTIPLIER = 100;
     private static final int MSG_FINISH_DELAY = 5000; //5s
@@ -44,6 +45,7 @@ public class VolumeUI extends Activity implements View.OnClickListener {
     private VolumeUIHandler mVolumeUIHandler;
     private MediaPlayer mMediaPlayer;
     private int mAudioFileDuration;
+    private boolean mIsPlaySound = false;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -52,13 +54,18 @@ public class VolumeUI extends Activity implements View.OnClickListener {
 
         mVolumeUIHandler = new VolumeUIHandler(Looper.getMainLooper());
         mStreamType = getIntent().getIntExtra(STREAM_TYPE, STREAM_TYPE_UNKNOWN);
+        mIsPlaySound = getIntent().getBooleanExtra(IS_PLAY_SOUND, false);
+        LogUtils.i(TAG, "streamType " + mStreamType + ", isPlaySound " + mIsPlaySound);
+
         mAudioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
         mMaxVolume = mAudioManager.getStreamMaxVolume(mStreamType);
         mMinVolume = mAudioManager.getStreamMinVolume(mStreamType);
         mCurrentVolume = mAudioManager.getStreamVolume(mStreamType);
         LogUtils.i(TAG, "streamType " + mStreamType + ", max " + mMaxVolume + ", min " + mMinVolume + ", current " + mCurrentVolume);
 
-        initPlayer();
+        if (mIsPlaySound) {
+            initPlayer();
+        }
         initView();
         initSeekBar();
     }
@@ -106,7 +113,9 @@ public class VolumeUI extends Activity implements View.OnClickListener {
         super.onPause();
         LogUtils.i(TAG, "onPause");
         mVolumeUIHandler.removeCallbacksAndMessages(null);
-        onPlayCompleted();
+        if (mIsPlaySound) {
+            onPlayCompleted();
+        }
     }
 
     @Override
@@ -220,7 +229,9 @@ public class VolumeUI extends Activity implements View.OnClickListener {
         LogUtils.i(TAG, "onVolumeChanged current " + mCurrentVolume + ", new volume " + volume);
         mCurrentVolume = volume;
         scheduleAutoFinish();
-        playNotificationSound();
+        if (mIsPlaySound) {
+            playNotificationSound();
+        }
     }
 
     private void playNotificationSound() {
