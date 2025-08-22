@@ -62,6 +62,11 @@ public class VolumeModule extends WatchSystemUIModule {
                 return;
             }
 
+            if ((flags & AudioManager.FLAG_BLUETOOTH_ABS_VOLUME) != 0) {
+                LogUtils.d(TAG, "bluetooth absolute volume control, not showUI");
+                return;
+            }
+
             if (((flags & AudioManager.FLAG_SHOW_UI) == 0)) {
                 LogUtils.i(TAG, "not showUI");
                 return;
