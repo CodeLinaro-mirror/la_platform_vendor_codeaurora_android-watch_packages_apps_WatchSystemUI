@@ -254,6 +254,12 @@ public class WatchKeyguardService extends Service {
         @Override
         public void onScreenTurningOn(IKeyguardDrawnCallback callback) {
             checkKeyguardPermission("onScreenTurningOn");
+            if (callback == null) return;
+            try {
+                callback.onDrawn();
+            } catch (RemoteException e) {
+                LogUtils.e(TAG, "Exception calling onDrawn():", e);
+            }
         }
 
         @Override
