@@ -215,7 +215,7 @@ public class RingtonePlayer {
             }
             abandonAudioFocus();
 
-            if (!fromCompletion) {
+            if (fromCompletion) {
                 if (Looper.myLooper() != null) {
                     if (DEBUG) {
                         LogUtils.d(TAG, "Quitting looper from explicit stop.");
