@@ -207,7 +207,10 @@ public class StatusBarWrapper {
         public void startAssist(Bundle args) {}
 
         @Override
-        public void onCameraLaunchGestureDetected(int source) {}
+        public void onCameraLaunchGestureDetected(int source) {
+            LogUtils.i(TAG, "onCameraLaunchGestureDetected with source: " + source);
+            CameraLaunchHelper.getInstance().launchCamera(source);
+        }
 
         @Override
         public void onEmergencyActionLaunchGestureDetected() {}
