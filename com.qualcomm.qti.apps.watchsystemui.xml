@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+    SPDX-License-Identifier: BSD-3-Clause-Clear
+-->
 <permissions>
     <privapp-permissions package="com.qualcomm.qti.apps.watchsystemui">
         <permission name="android.permission.REBOOT"/>
@@ -22,5 +26,6 @@
         <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
         <permission name="android.permission.INTERACT_ACROSS_USERS" />
         <permission name="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <permission name="android.permission.REGISTER_WINDOW_MANAGER_LISTENERS"/>
     </privapp-permissions>
 </permissions>

@@ -17,5 +17,6 @@
     <string name="enter_hibernate">Enter Hibernate Mode\u2026</string>
     <string name="deepsleep_fail">Fail to enter DeepSleep</string>
     <string name="hibernate_fail">Fail to enter Hibernate</string>
+    <string name="done">Done</string>
 </resources>
 
