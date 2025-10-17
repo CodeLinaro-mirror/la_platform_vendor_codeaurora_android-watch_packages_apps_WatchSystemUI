@@ -15,6 +15,7 @@ import com.qualcomm.qti.apps.watchsystemui.statusbar.StatusBarModule;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.GlobalActionController;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.ShutdownUI;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.ToastUI;
+import com.qualcomm.qti.apps.watchsystemui.theatermode.TheaterModeModule;
 import com.qualcomm.qti.apps.watchsystemui.volume.VolumeModule;
 import com.qualcomm.qti.apps.watchsystemui.media.RingtoneModule;
 import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
@@ -28,13 +29,14 @@ public class WatchSystemUIApplication extends Application {
     private static final String TAG = WatchSystemUIApplication.class.getSimpleName();
 
     private static final Class[] SYSTEMUI_MODULE_CLASSES = {
-         GestureModule.class,
-         StatusBarModule.class,
-         VolumeModule.class,
-         GlobalActionController.class,
-         ShutdownUI.class,
-         ToastUI.class,
-         RingtoneModule.class
+            GestureModule.class,
+            StatusBarModule.class,
+            VolumeModule.class,
+            GlobalActionController.class,
+            ShutdownUI.class,
+            ToastUI.class,
+            RingtoneModule.class,
+            TheaterModeModule.class
     };
 
     private List<WatchSystemUIModule> mSystemUIModules = new ArrayList<>();
