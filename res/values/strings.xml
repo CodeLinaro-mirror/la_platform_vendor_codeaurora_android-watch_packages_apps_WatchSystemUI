@@ -3,7 +3,7 @@
     Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
     SPDX-License-Identifier: BSD-3-Clause-Clear
 -->
-<resources>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="app_name">WatchSystemUI</string>
     <string name="global_action_twm">TWM</string>
     <string name="global_action_deepsleep">DeepSleep</string>
@@ -18,5 +18,9 @@
     <string name="deepsleep_fail">Fail to enter DeepSleep</string>
     <string name="hibernate_fail">Fail to enter Hibernate</string>
     <string name="done">Done</string>
+    <string name="mediaprojection_dialog_title">start recording or casting?</string>
+    <string name="mediaprojection_dialog_text"><xliff:g id="APP_SEEKING_PERMISSION">%s</xliff:g> will be granted permission to record the entire screen.</string>
+    <string name="mediaprojection_btn_start">Start</string>
+    <string name="mediaprojection_btn_stop">Stop</string>
 </resources>
 
