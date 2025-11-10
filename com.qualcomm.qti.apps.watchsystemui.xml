@@ -26,6 +26,7 @@
         <permission name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
         <permission name="android.permission.INTERACT_ACROSS_USERS" />
         <permission name="android.permission.INTERACT_ACROSS_USERS_FULL" />
+        <permission name="android.permission.REGISTER_WINDOW_MANAGER_LISTENERS"/>
 
         <!-- permissions for WMShell -->
         <permission name="android.permission.SUBSCRIBE_TO_KEYGUARD_LOCKED_STATE"/>
