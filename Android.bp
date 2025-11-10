@@ -16,9 +16,18 @@ android_app {
         "UxOffloadSDK",
     ],
 
+    plugins: ["dagger2-compiler"],
+
     static_libs: [
         "androidx.recyclerview_recyclerview",
         "androidx-constraintlayout_constraintlayout",
+        "WindowManager-Shell",
+        "dagger2",
+        "jsr330",
+    ],
+
+    javacflags: [
+        "-Adagger.fastInit=enabled",
     ],
 
     optimize: {

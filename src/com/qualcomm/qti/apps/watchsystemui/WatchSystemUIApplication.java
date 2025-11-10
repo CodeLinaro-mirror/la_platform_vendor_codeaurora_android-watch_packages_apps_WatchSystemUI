@@ -17,6 +17,7 @@ import com.qualcomm.qti.apps.watchsystemui.statusbar.ShutdownUI;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.ToastUI;
 import com.qualcomm.qti.apps.watchsystemui.theatermode.TheaterModeModule;
 import com.qualcomm.qti.apps.watchsystemui.volume.VolumeModule;
+import com.qualcomm.qti.apps.watchsystemui.wmshell.WMShellModule;
 import com.qualcomm.qti.apps.watchsystemui.media.RingtoneModule;
 import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
 
@@ -36,7 +37,8 @@ public class WatchSystemUIApplication extends Application {
             ShutdownUI.class,
             ToastUI.class,
             RingtoneModule.class,
-            TheaterModeModule.class
+            TheaterModeModule.class,
+            WMShellModule.class,
     };
 
     private List<WatchSystemUIModule> mSystemUIModules = new ArrayList<>();
