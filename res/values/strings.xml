@@ -22,5 +22,10 @@
     <string name="mediaprojection_dialog_text"><xliff:g id="APP_SEEKING_PERMISSION">%s</xliff:g> will be granted permission to record the entire screen.</string>
     <string name="mediaprojection_btn_start">Start</string>
     <string name="mediaprojection_btn_stop">Stop</string>
+    <string name="network_over_limitation">The data limit you set has been reached.\n\n If you resume, charges may apply for data usage.</string>
+    <string name="resume_network_limit">resume</string>
+    <string name="network_over_limitation_mobile_title">Mobile data is paused</string>
+    <string name="network_over_limitation_wifi_title">Wlan data is paused</string>
+    <string name="network_over_limitation_others_title">Data is paused</string>
 </resources>
 
