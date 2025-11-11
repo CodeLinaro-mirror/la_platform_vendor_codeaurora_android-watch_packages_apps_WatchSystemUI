@@ -10,6 +10,7 @@ import android.content.IntentFilter;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 
+import com.qualcomm.qti.apps.watchsystemui.accessibility.WatchAccessibilityModule;
 import com.qualcomm.qti.apps.watchsystemui.gesture.GestureModule;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.StatusBarModule;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.GlobalActionController;
@@ -30,6 +31,7 @@ public class WatchSystemUIApplication extends Application {
     private static final String TAG = WatchSystemUIApplication.class.getSimpleName();
 
     private static final Class[] SYSTEMUI_MODULE_CLASSES = {
+            WatchAccessibilityModule.class,
             GestureModule.class,
             StatusBarModule.class,
             VolumeModule.class,
