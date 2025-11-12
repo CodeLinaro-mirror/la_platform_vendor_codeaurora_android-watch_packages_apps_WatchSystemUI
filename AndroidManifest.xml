@@ -100,6 +100,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".mediaprojection.MediaProjectionPermissionActivity"
+            android:exported="true"
+            android:finishOnCloseSystemDialogs="true"
+            android:launchMode="singleTop"
+            android:excludeFromRecents="true"
+            android:visibleToInstantApps="true">
+        </activity>
+
         <receiver
             android:name=".statusbar.KeyboardShortcutsReceiver"
             android:visibleToInstantApps="true"
