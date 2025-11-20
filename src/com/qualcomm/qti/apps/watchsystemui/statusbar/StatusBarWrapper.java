@@ -29,6 +29,8 @@ import com.android.internal.statusbar.IAddTileResultCallback;
 import com.android.internal.statusbar.LetterboxDetails;
 import com.android.internal.view.AppearanceRegion;
 import com.android.internal.statusbar.StatusBarIcon;
+import com.qualcomm.qti.apps.watchsystemui.accessibility.magnification.WearMagnificationImpl;
+import com.qualcomm.qti.apps.watchsystemui.accessibility.WatchAccessibilityModule;
 import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.StatusBarCallbackManager;
 
@@ -39,6 +41,7 @@ public class StatusBarWrapper {
     private StatusBarCallbackManager mStatusBarCallbackManager;
     private StatusBarImpl mStatusbarImpl;
     private IStatusBarService mStatusBarService;
+    private WearMagnificationImpl mWearMagnificationImpl;
 
     public StatusBarWrapper() {
         mStatusbarImpl = new StatusBarImpl();
@@ -48,6 +51,7 @@ public class StatusBarWrapper {
     public void init() {
         LogUtils.i(TAG, "StatusBarWrapper...init()");
         mStatusBarService = IStatusBarService.Stub.asInterface(ServiceManager.getService(Context.STATUS_BAR_SERVICE));
+        mWearMagnificationImpl = WatchAccessibilityModule.getMagnification();
         try {
             mStatusBarService.registerStatusBar(mStatusbarImpl);
         } catch (Exception e) {
@@ -322,7 +326,14 @@ public class StatusBarWrapper {
         public void passThroughShellCommand(String[] args, ParcelFileDescriptor pfd) {}
 
         @Override
-        public void requestMagnificationConnection(boolean connect) {}
+        public void requestMagnificationConnection(boolean connect) {
+            LogUtils.d(TAG, " requestMagnificationConnection");
+            if (connect) {
+                mWearMagnificationImpl.setMagnificationConnection();
+            } else {
+                mWearMagnificationImpl.clearMagnificationConnection();
+            }
+        }
 
         @Override
         public void suppressAmbientDisplay(boolean suppress) {}
