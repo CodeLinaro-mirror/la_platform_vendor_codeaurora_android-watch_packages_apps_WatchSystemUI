@@ -35,9 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class RingtoneModule extends WatchSystemUIModule {
 
     private static final String TAG = RingtoneModule.class.getSimpleName();
-    private static final boolean DEBUG = true;
     private RingtonePlayer mRingtonePlayer;
-    private final ConcurrentHashMap<IBinder, Ringtone> mBinderMap = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<IBinder, RingtoneClient> mBinderMap = new ConcurrentHashMap<>();
 
     private final IRingtonePlayer mRingtonePlayerClient = new IRingtonePlayer.Stub() {
 
@@ -53,50 +52,27 @@ public class RingtoneModule extends WatchSystemUIModule {
             }
         }
 
-        private Ringtone createRingtone(Uri uri, UserHandle user, AudioAttributes attributes,
-                                        @Nullable VolumeShaper.Configuration volumeShaperConfig) {
-            Ringtone ringtone = new Ringtone(getUserContext(user), false);
-            ringtone.setUri(uri, volumeShaperConfig);
-            ringtone.setAudioAttributesField(attributes);
-            ringtone.createLocalMediaPlayer();
-            return ringtone;
-        }
-
         @Override
         public void play(IBinder token, Uri uri, AudioAttributes aa, float volume, boolean looping)
                 throws RemoteException {
-            if (DEBUG) {
-                LogUtils.d(TAG, "play(token=" + token + ")");
-            }
-
-            Ringtone ringtone = mBinderMap.get(token);
-            if (ringtone == null) {
-                ringtone = createRingtone(uri, getUser(), aa, null);
-                mBinderMap.put(token, ringtone);
-            }
-            ringtone.setVolume(volume);
-            ringtone.setLooping(looping);
-            ringtone.play();
+            LogUtils.d(TAG, "play(token=" + token + ")");
+            playWithVolumeShaping(token, uri, aa, volume, looping, null);
         }
 
         @Override
         public void stop(IBinder token) {
-            if (DEBUG) {
-                LogUtils.d(TAG, "stop(token=" + token + ")");
-            }
-            Ringtone ringtone = mBinderMap.remove(token);
-            if (ringtone != null) {
-                ringtone.stop();
+            LogUtils.d(TAG, "stop(token=" + token + ")");
+            RingtoneClient ringtoneClient = mBinderMap.remove(token);
+            if (ringtoneClient != null) {
+                ringtoneClient.stop();
             }
         }
 
         @Override
         public boolean isPlaying(IBinder token) {
-            if (DEBUG) {
-                LogUtils.d(TAG, "isPlaying(token=" + token + ")");
-            }
-            Ringtone ringtone = mBinderMap.get(token);
-            return (ringtone != null) && ringtone.isPlaying();
+            LogUtils.d(TAG, "isPlaying(token=" + token + ")");
+            RingtoneClient ringtoneClient = mBinderMap.get(token);
+            return (ringtoneClient != null) && ringtoneClient.isPlaying();
         }
 
         @Override
@@ -104,65 +80,52 @@ public class RingtoneModule extends WatchSystemUIModule {
                                           float volume, boolean looping,
                                           VolumeShaper.Configuration volumeShaperConfig)
                 throws RemoteException {
-            if (DEBUG) {
-                LogUtils.d(TAG, "playWithVolumeShaping " + " uri=" + uri);
+            LogUtils.d(TAG, "playWithVolumeShaping " + " uri=" + uri);
+            RingtoneClient ringtoneClient = mBinderMap.get(token);
+            if (ringtoneClient == null) {
+                LogUtils.d(TAG, "create client");
+                Context context = getUserContext(getUser());
+                ringtoneClient = new RingtoneClient(token, uri, context, attributes,
+                    volumeShaperConfig);
+                mBinderMap.put(token, ringtoneClient);
             }
-            Ringtone ringtone = mBinderMap.get(token);
-            if (ringtone == null) {
-                ringtone = createRingtone(uri, getUser(), attributes, volumeShaperConfig);
-                mBinderMap.put(token, ringtone);
-            }
-            ringtone.setLooping(looping);
-            ringtone.setVolume(volume);
-            ringtone.play();
+            ringtoneClient.play(volume, looping);
         }
 
         @Override
         public void setPlaybackProperties(IBinder token, float volume, boolean looping,
                                           boolean hapticGeneratorEnabled) {
-            if (DEBUG) {
-                LogUtils.d(TAG, "setPlaybackProperties " + " volume=" + volume +
-                        " looping=" + looping);
-            }
+            LogUtils.d(TAG, "setPlaybackProperties " + " volume=" + volume +
+                " looping=" + looping);
 
-            Ringtone ringtone = mBinderMap.get(token);
-            if (ringtone != null) {
-                ringtone.setVolume(volume);
-                ringtone.setLooping(looping);
-                ringtone.setHapticGeneratorEnabled(hapticGeneratorEnabled);
+            RingtoneClient ringtoneClient = mBinderMap.get(token);
+            if (ringtoneClient != null) {
+                ringtoneClient.setProperties(volume, looping, hapticGeneratorEnabled);
             }
         }
 
         @Override
         public void playAsync(Uri uri, UserHandle user, boolean looping,
                               AudioAttributes aa, float volume) {
-            if (DEBUG) {
-                LogUtils.d(TAG, "===> playAsync(uri=" + uri + ", user=" + user + ")");
-            }
+            LogUtils.d(TAG, "===> playAsync(uri=" + uri + ", user=" + user + ")");
             mRingtonePlayer.play(getUserContext(user), uri, looping, aa, volume);
         }
 
         @Override
         public void stopAsync() {
-            if (DEBUG) {
-                LogUtils.d(TAG, "stopAsync()");
-            }
+            LogUtils.d(TAG, "stopAsync()");
             mRingtonePlayer.stop();
         }
 
         @Override
         public String getTitle(Uri uri) {
-            if (DEBUG) {
-                LogUtils.d(TAG, "getTitle(uri=" + uri + ")");
-            }
+            LogUtils.d(TAG, "getTitle(uri=" + uri + ")");
             return Ringtone.getTitle(getUserContext(getUser()), uri, false, false);
         }
 
         @Override
         public ParcelFileDescriptor openRingtone(Uri uri) {
-            if (DEBUG) {
-                LogUtils.d(TAG, "openRingtone(uri=" + uri + ")");
-            }
+            LogUtils.d(TAG, "openRingtone(uri=" + uri + ")");
             final ContentResolver resolver = getUserContext(getUser()).getContentResolver();
             String[] projection = {
                     MediaStore.Audio.AudioColumns.IS_ALARM,
@@ -190,15 +153,62 @@ public class RingtoneModule extends WatchSystemUIModule {
         }
     };
 
+    class RingtoneClient implements IBinder.DeathRecipient {
+        private final IBinder mToken;
+        private final Ringtone mRingtone;
+
+        RingtoneClient(IBinder token, Uri uri, Context context, AudioAttributes attributes,
+            VolumeShaper.Configuration volumeShaperConfig) throws RemoteException {
+            mRingtone = createRingtone(uri, context, attributes, volumeShaperConfig);
+            mToken = token;
+            mToken.linkToDeath(this, 0);
+        }
+
+        private Ringtone createRingtone(Uri uri, Context context, AudioAttributes attributes,
+                                        @Nullable VolumeShaper.Configuration volumeShaperConfig) {
+            Ringtone ringtone = new Ringtone(context, false);
+            ringtone.setUri(uri, volumeShaperConfig);
+            ringtone.setAudioAttributesField(attributes);
+            ringtone.createLocalMediaPlayer();
+            return ringtone;
+        }
+
+        @Override
+        public void binderDied() {
+            LogUtils.d(TAG, "binderDied");
+            mBinderMap.remove(mToken);
+            mRingtone.stop();
+        }
+
+        public void setProperties(float volume, boolean looping, boolean hapticGeneratorEnabled) {
+            mRingtone.setVolume(volume);
+            mRingtone.setLooping(looping);
+            mRingtone.setHapticGeneratorEnabled(hapticGeneratorEnabled);
+        }
+
+        public void play(float volume, boolean looping) {
+            mRingtone.setLooping(looping);
+            mRingtone.setVolume(volume);
+            mRingtone.play();
+        }
+
+        public void stop() {
+            mToken.unlinkToDeath(this, 0);
+            mRingtone.stop();
+        }
+
+        public boolean isPlaying() {
+            return mRingtone.isPlaying();
+        }
+    }
+
     public RingtoneModule(Context context) {
         super(context);
     }
 
     @Override
     protected void start() {
-        if (DEBUG) {
-            LogUtils.d(TAG, "Ringtone Module start");
-        }
+        LogUtils.d(TAG, "Ringtone Module start");
         mRingtonePlayer = new RingtonePlayer();
         mRingtonePlayer.setUsesWakeLock(mContext);
         try {
@@ -212,16 +222,12 @@ public class RingtoneModule extends WatchSystemUIModule {
 
     @Override
     protected void onBootCompleted() {
-        if (DEBUG) {
-            LogUtils.d(TAG, "Ringtone Module receive onBootCompleted");
-        }
+        LogUtils.d(TAG, "Ringtone Module receive onBootCompleted");
     }
 
     @Override
     protected void stop() {
-        if (DEBUG) {
-            LogUtils.d(TAG, "Ringtone Module stop");
-        }
+        LogUtils.d(TAG, "Ringtone Module stop");
     }
 
 }

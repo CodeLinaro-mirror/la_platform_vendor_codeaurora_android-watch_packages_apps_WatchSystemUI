@@ -23,7 +23,6 @@ import com.qualcomm.qti.apps.watchsystemui.utils.LogUtils;
 
 public class RingtonePlayer {
     private static final String TAG = RingtonePlayer.class.getSimpleName();
-    private static final boolean DEBUG = true;
 
     private static final int MSG_PLAY = 1;
     private static final int MSG_STOP = 2;
@@ -37,9 +36,7 @@ public class RingtonePlayer {
 
     public void play(Context context, Uri uri, boolean looping, AudioAttributes attr,
                      float volume) {
-        if (DEBUG) {
-            LogUtils.d(TAG, "play uri=" + uri);
-        }
+        LogUtils.d(TAG, "play uri=" + uri);
         synchronized (mLock) {
             if (mHandler == null) {
                 mThread = new AudioPlaybackThread();
@@ -58,9 +55,7 @@ public class RingtonePlayer {
     }
 
     public void stop() {
-        if (DEBUG) {
-            LogUtils.d(TAG, "stop");
-        }
+        LogUtils.d(TAG, "stop");
         synchronized (mLock) {
             if (mHandler != null) {
                 acquireWakeLock();
@@ -131,9 +126,7 @@ public class RingtonePlayer {
         }
 
         private void startSound(PlaybackInfo info) {
-            if (DEBUG) {
-                LogUtils.d(TAG, "startSound " + info);
-            }
+            LogUtils.d(TAG, "startSound " + info);
 
             MediaPlayer player = null;
             try {
@@ -156,9 +149,7 @@ public class RingtonePlayer {
                 AudioManager audioManager = (AudioManager) info.context
                         .getSystemService(Context.AUDIO_SERVICE);
                 if (!audioManager.isMusicActiveRemotely()) {
-                    if (DEBUG) {
-                        LogUtils.d(TAG, "requesting AudioFocus");
-                    }
+                    LogUtils.d(TAG, "requesting AudioFocus");
                     int focusGain;
                     if (info.looping) {
                         focusGain = AudioManager.AUDIOFOCUS_GAIN;
@@ -172,10 +163,8 @@ public class RingtonePlayer {
                 }
 
                 if (mNotificationRampTimeMs > 0) {
-                    if (DEBUG) {
-                        LogUtils.d(TAG, "notification will be delayed by "
-                                + mNotificationRampTimeMs + "ms");
-                    }
+                    LogUtils.d(TAG, "notification will be delayed by "
+                            + mNotificationRampTimeMs + "ms");
                     Thread.sleep(mNotificationRampTimeMs);
                 }
 
@@ -185,9 +174,7 @@ public class RingtonePlayer {
                 MediaPlayer mp = mPlayer;
                 mPlayer = player;
                 if (mp != null) {
-                    if (DEBUG) {
-                        LogUtils.d(TAG, "release first ");
-                    }
+                    LogUtils.d(TAG, "release first ");
                     mp.pause();
                     mp.release();
                 }
@@ -201,9 +188,7 @@ public class RingtonePlayer {
         }
 
         private void stopSound(boolean fromCompletion) {
-            if (DEBUG) {
-                LogUtils.d(TAG, "stopSound " + fromCompletion);
-            }
+            LogUtils.d(TAG, "stopSound " + fromCompletion);
             if (mPlayer != null) {
                 try {
                     mPlayer.stop();
@@ -217,9 +202,7 @@ public class RingtonePlayer {
 
             if (fromCompletion) {
                 if (Looper.myLooper() != null) {
-                    if (DEBUG) {
-                        LogUtils.d(TAG, "Quitting looper from explicit stop.");
-                    }
+                    LogUtils.d(TAG, "Quitting looper from explicit stop.");
                     Looper.myLooper().quit();
                     synchronized (mLock) {
                         mHandler = null;
@@ -231,9 +214,7 @@ public class RingtonePlayer {
 
         private void abandonAudioFocus() {
             if (mAudioManagerWithAudioFocus != null) {
-                if (DEBUG) {
-                    LogUtils.d(TAG, "abandoning AudioFocus");
-                }
+                LogUtils.d(TAG, "abandoning AudioFocus");
                 mAudioManagerWithAudioFocus.abandonAudioFocus(null);
                 mAudioManagerWithAudioFocus = null;
                 mFocusAttributes = null;
@@ -242,9 +223,7 @@ public class RingtonePlayer {
 
         @Override
         public void onCompletion(MediaPlayer mp) {
-            if (DEBUG) {
-                LogUtils.d(TAG, "onCompletion() handled directly in AudioPlaybackThread.");
-            }
+            LogUtils.d(TAG, "onCompletion() handled directly in AudioPlaybackThread.");
             stopSound(true);
         }
 
