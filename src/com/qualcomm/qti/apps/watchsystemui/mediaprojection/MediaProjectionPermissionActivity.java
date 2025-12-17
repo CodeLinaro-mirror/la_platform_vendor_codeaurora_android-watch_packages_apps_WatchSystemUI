@@ -75,6 +75,10 @@ public class MediaProjectionPermissionActivity extends Activity
         mIMediaProjectionManager = IMediaProjectionManager.Stub.asInterface(
                 ServiceManager.getService(MEDIA_PROJECTION_SERVICE));
         try {
+            if (savedInstanceState == null) {
+                mIMediaProjectionManager.notifyPermissionRequestInitiated(
+                        mCallUid, 0); //SessionCreationSource.APP = 0
+            }
             if (mIMediaProjectionManager.hasProjectionPermission(mCallUid, mCallPackageName)) {
                 LogUtils.i(TAG, mCallPackageName + " already has permission");
 
@@ -92,6 +96,9 @@ public class MediaProjectionPermissionActivity extends Activity
                 return;
             } else {
                 setupDialog();
+            }
+            if (savedInstanceState == null) {
+                mIMediaProjectionManager.notifyPermissionRequestDisplayed(mCallUid);
             }
         } catch (RemoteException e) {
             LogUtils.e(TAG, "check permission error", e);
