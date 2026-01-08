@@ -31,19 +31,21 @@ import com.qualcomm.qti.apps.watchsystemui.statusbar.StatusBarWrapper;
 import com.qualcomm.qti.apps.watchsystemui.statusbar.SuspendModeHelper;
 import com.qualcomm.qti.offload.watchmode.WatchMode;
 import java.util.ArrayList;
+import android.content.pm.PackageManager;
+import android.widget.Toast;
 
 public class GlobalActionController extends WatchSystemUIModule implements StatusBarWrapper.Callback {
     private static final String TAG = GlobalActionController.class.getSimpleName();
-    private static final String TWM_TYPE = "twm_type";
-    private static final String REBOOT_TWM = "twm";
+    private static final String FEATURE_HIBERNATE = "qti.software.hibernate";
+    private static final String FEATURE_DEEPSLEEP = "qti.software.deepsleep";
+    private static final String FEATURE_TWM = "qti.software.twm";
     private SuspendModeHelper mSuspendModeHelper;
     private StatusBarCallbackManager mStatusBarCallbackManager = StatusBarCallbackManager.getInstance();
     private PowerManager mPowerManager;
+    private PackageManager mPackageManager;
     private Context mContext;
     private Dialog mDialog;
     private Handler mHandler = new Handler(Looper.getMainLooper());
-    private final int TWM_HIBERNATE = 0;
-    private final int TWM_SHUTDOWN = 1;
 
     public GlobalActionController(Context context) {
         super(context);
@@ -55,6 +57,7 @@ public class GlobalActionController extends WatchSystemUIModule implements Statu
         LogUtils.i(TAG, "GlobalActionController start...");
         mStatusBarCallbackManager.registerCallback(this);
         mPowerManager  = (PowerManager) mContext.getSystemService(Context.POWER_SERVICE);
+        mPackageManager = mContext.getPackageManager();
         mSuspendModeHelper = new SuspendModeHelper(mContext, mHandler);
     }
 
@@ -68,6 +71,7 @@ public class GlobalActionController extends WatchSystemUIModule implements Statu
         LogUtils.i(TAG, "GlobalActionController stop...");
         mDialog = null;
         mPowerManager = null;
+        mPackageManager = null;
         mStatusBarCallbackManager = null;
     }
 
@@ -119,14 +123,16 @@ public class GlobalActionController extends WatchSystemUIModule implements Statu
 
         // TWM module
         LinearLayout twmContainer = dialog.findViewById(R.id.twmLinear);
-        // set visibility with resouce config
-        twmContainer.setVisibility(mContext.getResources().getBoolean(R.bool.support_twm) ? View.VISIBLE : View.INVISIBLE);
+        // set visibility with system feature
+        boolean isVisible = mPackageManager.hasSystemFeature(FEATURE_TWM)
+                            || mPackageManager.hasSystemFeature(FEATURE_HIBERNATE);
+        twmContainer.setVisibility(isVisible ? View.VISIBLE : View.INVISIBLE);
         bindViewAndAction(twmContainer, new TwmAction());
 
         // DeepSleep module
         LinearLayout deepsleepContainer = dialog.findViewById(R.id.deepsleepLinear);
-        // set visibility with resouce config
-        deepsleepContainer.setVisibility(mContext.getResources().getBoolean(R.bool.support_deepsleep) ? View.VISIBLE : View.INVISIBLE);
+        // set visibility with system feature
+        deepsleepContainer.setVisibility(mPackageManager.hasSystemFeature(FEATURE_DEEPSLEEP) ? View.VISIBLE : View.INVISIBLE);
         bindViewAndAction(deepsleepContainer, new DeepSleepAction());
 
         // show dialog
@@ -192,18 +198,31 @@ public class GlobalActionController extends WatchSystemUIModule implements Statu
     }
 
     private class TwmAction extends GlobalAction {
+        private static final String DEFAULT_SHUTDOWN_BEHAVIOUR = "default_shutdown_behaviour";
+        private static final String REBOOT_TWM = "twm";
+        private static final int UNSET = -1;
+        private static final int TWM_SHUTDOWN = 1;
+        private static final int TWM_HIBERNATE = 2;
         @Override
         public void onSelect() {
-            int twmType = Settings.Global.getInt(mContext.getContentResolver(), TWM_TYPE,
-                    mContext.getResources().getInteger(R.integer.config_twm));
+            int twmType = Settings.Global.getInt(mContext.getContentResolver(),
+                            DEFAULT_SHUTDOWN_BEHAVIOUR, UNSET);
             long identity = Binder.clearCallingIdentity();
             try {
-                if (TWM_HIBERNATE == twmType) {
-                    mSuspendModeHelper.requestEnterSuspendMode(WatchMode.MODE_HIBERNATE);
-                } else if (TWM_SHUTDOWN == twmType) {
-                    mHandler.post(() -> {
-                        mPowerManager.shutdown(false, REBOOT_TWM, true);
-                    });
+                switch (twmType) {
+                    case TWM_SHUTDOWN:
+                        mHandler.post(() -> {
+                            mPowerManager.shutdown(false, REBOOT_TWM, true);
+                        });
+                        break;
+                    case TWM_HIBERNATE:
+                        mSuspendModeHelper.requestEnterSuspendMode(WatchMode.MODE_HIBERNATE);
+                        break;
+                    default:
+                        LogUtils.e(TAG, "unknown twm behavior type");
+                        Toast.makeText(mContext, "Set twm behavior type first",
+                                Toast.LENGTH_SHORT).show();
+                        break;
                 }
             } catch (Exception e) {
                 LogUtils.e(TAG, "failed to enter TWM:" + e);
