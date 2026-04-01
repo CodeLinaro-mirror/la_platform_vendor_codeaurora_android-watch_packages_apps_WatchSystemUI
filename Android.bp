@@ -1,6 +1,22 @@
+soong_config_module_type_import {
+    from: "vendor/qcom/opensource/core-utils/Android.bp",
+    module_types: ["is_wearable_target_java_defaults"],
+}
+
+is_wearable_target_java_defaults {
+    name: "WatchSystemUI_defaults",
+    soong_config_variables: {
+        is_wearable_target: {
+            libs: [
+                "UxOffloadSDK",
+            ],
+        },
+    },
+}
+
 android_app {
     name: "WatchSystemUI",
-    
+
     platform_apis: true,
     system_ext_specific: true,
     privileged: true,
@@ -12,9 +28,7 @@ android_app {
         "src/**/*.java",
     ],
 
-    libs: [
-        "UxOffloadSDK",
-    ],
+    defaults:["WatchSystemUI_defaults"],
 
     plugins: ["dagger2-compiler"],
 
