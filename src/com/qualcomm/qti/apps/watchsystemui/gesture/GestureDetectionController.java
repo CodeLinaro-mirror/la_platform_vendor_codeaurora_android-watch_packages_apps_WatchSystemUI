@@ -101,8 +101,12 @@ public class GestureDetectionController {
                 mDiffX = Math.abs(mEndX - mStartX);
                 mDiffY = Math.abs(mEndY - mStartY);
 
-                if (mDiffX > mDiffY && mDiffX > mBackGestureSlop) {
+                if (!isGestureDetected && mDiffX > mDiffY && mDiffX > mBackGestureSlop) {
                     isGestureDetected = true;
+                    if (isNotInExclusionArea && isInEdgeRegion(mStartX)) {
+                        // Cancel any pending click in the foreground window before back key fires.
+                        mInputMonitor.pilferPointers();
+                    }
                 }
                 break;
         }
